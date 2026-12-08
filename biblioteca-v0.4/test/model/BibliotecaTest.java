@@ -88,5 +88,45 @@ class BibliotecaTest {
 
         assertEquals("Emprestimo nao encontrado.", resultado);
     }
+    @Test
+    void getLivrosDevolveListaNaoAlteravel() {
+        Livro livroNovo = new Livro("Outro titulo", "Outra autora");
+
+        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> biblioteca.getLivros().add(livroNovo));
+    }
+    @Test
+    void contarEmprestimosIgnoraEmprestimoDeOutroUsuario() {
+        Aluno outroAluno = new Aluno("Outro aluno");
+        biblioteca.adicionarUsuario(outroAluno);
+        Livro outroLivro = biblioteca.cadastrarLivro("Outro titulo", "Outra autora");
+
+        biblioteca.emprestar(aluno.getId(), livro.getId());
+
+        String resultado = biblioteca.emprestar(outroAluno.getId(), outroLivro.getId());
+
+        assertEquals("Emprestimo realizado.", resultado);
+    }
+    @Test
+    void buscarEmprestimoNaoEncontraOutroLivro() {
+        biblioteca.emprestar(aluno.getId(), livro.getId());
+        Livro outroLivro = biblioteca.cadastrarLivro("Outro titulo", "Outra autora");
+
+        String resultado = biblioteca.devolver(aluno.getId(), outroLivro.getId(), 0);
+
+        assertEquals("Emprestimo nao encontrado.", resultado);
+    }
+
+    @Test
+    void existeUsuarioEGetUsuarios() {
+        assertTrue(biblioteca.existeUsuario(aluno.getId()));
+        assertTrue(!biblioteca.existeUsuario(ID_INEXISTENTE));
+        assertEquals(1, biblioteca.getUsuarios().size());
+    }
 }
+
+
+
+
+
+
 
